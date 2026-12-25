@@ -1,0 +1,45 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<h2>حسابات التحصيل (بنوك + Binance)</h2>
+<div class="card">
+  <h3>إضافة حساب / Binance</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label>الاسم (مثال: بنكك / Binance Pay)</label>
+    <input type="text" name="bank_name" required>
+    <label>النوع</label>
+    <select name="account_type">
+      <option value="bank">بنك / محفظة محلية</option>
+      <option value="binance">Binance / USDT</option>
+      <option value="paypal">PayPal</option>
+      <option value="other">أخرى</option>
+    </select>
+    <label>رقم الحساب / Binance Pay ID / عنوان USDT</label>
+    <input type="text" name="account_number" required>
+    <label>اسم المستفيد</label>
+    <input type="text" name="account_holder_name" required>
+    <label>ملاحظة شبكة/عملة (Binance: USDT-TRC20)</label>
+    <input type="text" name="network_note">
+    <label>شعار البنك (Logo)</label>
+    <input type="file" name="logo" accept="image/*">
+    <label>تعليمات للعميل</label>
+    <textarea name="instructions"></textarea>
+    <label>ترتيب</label>
+    <input type="number" name="sort_order" value="0">
+    <button type="submit">إضافة الحساب</button>
+  </form>
+</div>
+
+{% for a in accounts %}
+  <div class="card row" style="justify-content:space-between;">
+    <div>
+      {% if a.logo %}<img class="thumb" src="{{ a.logo.url }}" style="max-height:50px;">{% endif %}
+      <strong>{{ a.bank_name }}</strong> — {{ a.account_number }}
+      <div class="muted">{{ a.get_account_type_display }} • {{ a.network_note }} • {{ a.account_holder_name }}</div>
+    </div>
+    <div>
+      <a class="btn btn-ghost" href="{% url 'account_toggle' a.id %}">{% if a.is_active %}إيقاف{% else %}تفعيل{% endif %}</a>
+    </div>
+  </div>
+{% endfor %}
+{% endblock %}

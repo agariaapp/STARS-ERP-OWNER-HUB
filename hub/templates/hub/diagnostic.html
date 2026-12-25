@@ -1,0 +1,9 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<h2>تشخيص الاتصال بجسر Bonyan</h2>
+<div class="card">
+  <div>العنوان: <code>{{ url }}</code></div>
+  <div>الحالة: <strong>{{ status_code }}</strong> — {% if ok %}✅ متصل{% else %}❌ خطأ{% endif %}</div>
+  <pre style="white-space:pre-wrap;direction:ltr;">{{ response }}</pre>
+</div>
+{% endblock %}

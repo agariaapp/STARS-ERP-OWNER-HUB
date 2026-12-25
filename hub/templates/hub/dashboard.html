@@ -1,0 +1,84 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<h2>📥 طلبات وتقارير الشركات</h2>
+
+<div class="grid">
+  <div class="stat">قيد المراجعة <b>{{ stats.pending }}</b></div>
+  <div class="stat">معتمدة ومفعّلة <b>{{ stats.approved }}</b></div>
+  <div class="stat">مرفوضة <b>{{ stats.rejected }}</b></div>
+  <div class="stat">الإجمالي <b>{{ stats.total }}</b></div>
+</div>
+
+<form method="get" class="row" style="margin:14px 0;">
+  <input type="hidden" name="status" value="{{ current_status }}">
+  <input type="text" name="q" value="{{ q }}" placeholder="بحث باسم الشركة أو الهاتف..." style="flex:1; min-width:200px; margin:0;">
+  <button type="submit">بحث</button>
+</form>
+
+<div class="row" style="margin:12px 0;">
+  <a class="btn btn-ghost" href="?status=pending{% if q %}&q={{ q|urlencode }}{% endif %}">قيد المراجعة</a>
+  <a class="btn btn-ghost" href="?status=approved{% if q %}&q={{ q|urlencode }}{% endif %}">معتمدة</a>
+  <a class="btn btn-ghost" href="?status=rejected{% if q %}&q={{ q|urlencode }}{% endif %}">مرفوضة</a>
+  <a class="btn btn-ghost" href="?status=all{% if q %}&q={{ q|urlencode }}{% endif %}">الكل</a>
+</div>
+
+{% for r in requests %}
+  <div class="card">
+    <div class="row" style="justify-content:space-between; align-items:flex-start;">
+      <div>
+        <strong style="font-size:16px;">{{ r.company_name }}</strong>
+        <div class="muted">
+          هاتف: {{ r.phone }}
+          {% if r.whatsapp_number %} • واتساب: {{ r.whatsapp_number }}{% endif %}
+        </div>
+        <div class="muted">
+          وسيلة الدفع: <strong>{{ r.bank_account.bank_name }}</strong>
+          ({{ r.currency }})
+          • المدة: <strong>{{ r.months_display }} شهر</strong> ({{ r.plan_days }} يوم)
+          • {{ r.created_at|date:"Y-m-d H:i" }}
+        </div>
+      </div>
+      <div>
+        {% if r.status == "pending" %}
+          <span class="badge badge-pending">قيد المراجعة</span>
+        {% elif r.status == "approved" %}
+          <span class="badge badge-approved">معتمد ومفعّل</span>
+        {% else %}
+          <span class="badge badge-rejected">مرفوض</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <div class="muted" style="margin-bottom:6px;">صورة إشعار الدفع (اضغط للتكبير والتحقق):</div>
+      <a href="{{ r.receipt_image.url }}" target="_blank">
+        <img src="{{ r.receipt_image.url }}" style="max-height:260px; max-width:100%; border-radius:10px; border:1px solid #34d399;">
+      </a>
+    </div>
+
+    {% if r.status == "pending" %}
+      <div class="row" style="margin-top:14px;">
+        <form method="post" action="{% url 'request_approve' r.id %}" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" onclick="return confirm('اعتماد الدفع وتفعيل الترخيص لهذه الشركة؟')">
+            ✅ اعتماد وتفعيل الترخيص
+          </button>
+        </form>
+        <form method="post" action="{% url 'request_reject' r.id %}" class="row" style="display:inline;">
+          {% csrf_token %}
+          <input type="text" name="reason" placeholder="سبب الرفض" style="width:170px; margin:0;">
+          <button class="btn-danger" type="submit">❌ رفض</button>
+        </form>
+      </div>
+    {% else %}
+      <div class="muted" style="margin-top:10px;">
+        {% if r.bridge_license_serial %}🔑 ترخيص: <strong>{{ r.bridge_license_serial }}</strong> • {% endif %}
+        {% if r.bridge_expires_at %}⏳ ينتهي: {{ r.bridge_expires_at|date:"Y-m-d H:i" }}{% endif %}
+        {% if r.owner_notes %} • 📝 {{ r.owner_notes }}{% endif %}
+      </div>
+    {% endif %}
+  </div>
+{% empty %}
+  <div class="card">لا توجد طلبات مطابقة حالياً.</div>
+{% endfor %}
+{% endblock %}

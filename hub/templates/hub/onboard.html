@@ -1,0 +1,59 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<h2>تسجيل الشركة ورفع إشعار الدفع (مجاني)</h2>
+
+<div class="card">
+  <h3>حسابات الدفع المتاحة</h3>
+  {% for acc in accounts %}
+    <div class="row" style="margin-bottom:10px;">
+      {% if acc.logo %}<img src="{{ acc.logo.url }}" style="max-height:48px;">{% endif %}
+      <div>
+        <strong>{{ acc.bank_name }}</strong> — <code>{{ acc.account_number }}</code>
+        {% if acc.network_note %} ({{ acc.network_note }}){% endif %}
+        <div class="muted">{{ acc.account_holder_name }}{% if acc.instructions %} • {{ acc.instructions }}{% endif %}</div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="muted">لا توجد حسابات مضافة بعد.</div>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label>اسم الشركة *</label>
+    <input type="text" name="company_name" required>
+    <label>هاتف الشركة *</label>
+    <input type="text" name="phone" required>
+    <label>واتساب</label>
+    <input type="text" name="whatsapp_number">
+    <label>اسم مستخدم الدخول للنظام (اختياري)</label>
+    <input type="text" name="contact_username">
+    <label>كلمة المرور (اختياري)</label>
+    <input type="password" name="contact_password">
+
+    <h4>شعارات وتوقيعات الشركة</h4>
+    <label>شعار الشريط العلوي</label><input type="file" name="logo" accept="image/*">
+    <label>الشعار الرئيسي</label><input type="file" name="main_logo" accept="image/*">
+    <label>شعار الفواتير</label><input type="file" name="invoice_logo" accept="image/*">
+    <label>شعار التطبيق</label><input type="file" name="app_logo" accept="image/*">
+    <label>توقيع المدير</label><input type="file" name="manager_signature" accept="image/*">
+    <label>توقيع الكاشير</label><input type="file" name="cashier_signature" accept="image/*">
+
+    <h4>بيانات الدفع</h4>
+    <label>حساب الاستلام *</label>
+    <select name="bank_account_id" required>
+      {% for acc in accounts %}
+        <option value="{{ acc.id }}">{{ acc.bank_name }} - {{ acc.account_number }}</option>
+      {% endfor %}
+    </select>
+    <label>المبلغ *</label><input type="number" step="0.01" name="amount" required>
+    <label>العملة</label><input type="text" name="currency" value="SDG">
+    <label>عدد أيام الاشتراك</label><input type="number" name="plan_days" value="30" min="1">
+    <label>عدد المستخدمين</label><input type="number" name="max_users" value="2" min="1">
+    <label>الرقم المرجعي / TXID / Pay ID *</label><input type="text" name="transaction_reference" required>
+    <label>صورة إشعار الدفع *</label><input type="file" name="receipt_image" accept="image/*,.pdf" required>
+    <button type="submit">إرسال الطلب للإدارة</button>
+  </form>
+</div>
+{% endblock %}
