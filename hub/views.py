@@ -291,3 +291,9 @@ def api_intake(request):
         return JsonResponse({"ok": False, "error": str(e)}, status=400)
 
     return JsonResponse({"ok": True, "request_id": req.id})
+
+
+from django.http import HttpResponse
+
+def ping(request):
+    return HttpResponse("pong", content_type="text/plain")

@@ -1,0 +1,10 @@
+Django>=4.2,<5.0
+gunicorn
+whitenoise
+Pillow
+requests
+python-dotenv
+django-storages[s3]
+boto3
+dj-database-url
+psycopg2-binary
