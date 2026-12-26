@@ -159,7 +159,9 @@ def request_approve(request, pk):
     }
     for key, field in uploads.items():
         if field:
-            files[key] = (field.name.split("/")[-1], open(field.path, "rb"))
+            field.open("rb")
+            files[key] = (field.name.split("/")[-1], field.read())
+            field.close()
 
     try:
         r = requests.post(
