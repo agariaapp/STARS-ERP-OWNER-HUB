@@ -8,3 +8,4 @@ django-storages[s3]
 boto3
 dj-database-url
 psycopg2-binary
+webauthn>=2.0.0

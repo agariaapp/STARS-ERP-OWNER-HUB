@@ -1,0 +1,65 @@
+<div id="passkeyBox">
+  {% if passkey_count == 0 %}
+    <div class="muted">لم يتم إعداد بصمة المالك (Passkey) بعد.</div>
+    <button type="button" class="btn" onclick="ownerPasskeyRegister()">🔐 إعداد بصمة/وجه المالك (Passkey)</button>
+  {% else %}
+    {% if passkey_verified %}
+      <div class="muted" style="color:#34d399;">✅ تم التحقق ببصمة المالك.</div>
+    {% else %}
+      <div class="muted">🔒 يلزم التحقق ببصمة/وجه المالك.</div>
+      <button type="button" class="btn" onclick="ownerPasskeyVerify()">🖐️ التحقق ببصمة/وجه المالك</button>
+    {% endif %}
+  {% endif %}
+  <div id="pkMsg" class="muted" style="margin-top:6px;"></div>
+</div>
+
+<script>
+(function(){
+  function getCookie(name){var m=document.cookie.match(new RegExp('(^|; )'+name+'=([^;]*)'));return m?decodeURIComponent(m[2]):'';}
+  function b64urlToBuf(b64){var s=(b64||'').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var bin=atob(s);var buf=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);return buf.buffer;}
+  function bufToB64url(buf){var bytes=new Uint8Array(buf);var str='';for(var i=0;i<bytes.length;i++)str+=String.fromCharCode(bytes[i]);return btoa(str).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+
+  window.ownerPasskeyRegister = async function(){
+    var msg=document.getElementById('pkMsg');
+    try{
+      msg.textContent='جاري تحضير تسجيل البصمة...';
+      var r=await fetch('/passkey/register/begin/',{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});
+      var data=await r.json();
+      if(!data.ok){msg.textContent='❌ '+(data.error||'فشل');return;}
+      var opts=data.options;
+      if(opts.challenge) opts.challenge=b64urlToBuf(opts.challenge);
+      if(opts.user && opts.user.id) opts.user.id=b64urlToBuf(opts.user.id);
+      if(Array.isArray(opts.excludeCredentials)) opts.excludeCredentials=opts.excludeCredentials.map(function(c){if(c.id)c.id=b64urlToBuf(c.id);return c;});
+      var cred=await navigator.credentials.create({publicKey:opts});
+      var transports=[];
+      try{ if(cred.response && cred.response.getTransports) transports=cred.response.getTransports()||[]; }catch(e){}
+      var payload={credential:{id:cred.id,rawId:bufToB64url(cred.rawId),type:cred.type,response:{clientDataJSON:bufToB64url(cred.response.clientDataJSON),attestationObject:bufToB64url(cred.response.attestationObject)}},transports:transports,device_name:(navigator.userAgent||'').slice(0,120)};
+      var r2=await fetch('/passkey/register/complete/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(payload)});
+      var d2=await r2.json();
+      if(d2.ok){msg.textContent='✅ تم إعداد بصمة المالك.';setTimeout(function(){location.reload();},800);}
+      else msg.textContent='❌ '+(d2.error||'فشل');
+    }catch(e){msg.textContent='❌ '+(e.message||e);}
+  };
+
+  window.ownerPasskeyVerify = async function(){
+    var msg=document.getElementById('pkMsg');
+    try{
+      msg.textContent='جاري طلب التحقق...';
+      var r=await fetch('/passkey/verify/begin/',{method:'POST',headers:{'X-CSRFToken':getCookie('csrftoken')}});
+      var data=await r.json();
+      if(!data.ok){msg.textContent='❌ '+(data.error||'فشل');return;}
+      var opts=data.options;
+      if(opts.challenge) opts.challenge=b64urlToBuf(opts.challenge);
+      if(Array.isArray(opts.allowCredentials)) opts.allowCredentials=opts.allowCredentials.map(function(c){if(c.id)c.id=b64urlToBuf(c.id);return c;});
+      var cred=await navigator.credentials.get({publicKey:opts});
+      var resp={clientDataJSON:bufToB64url(cred.response.clientDataJSON),authenticatorData:bufToB64url(cred.response.authenticatorData),signature:bufToB64url(cred.response.signature)};
+      if(cred.response.userHandle) resp.userHandle=bufToB64url(cred.response.userHandle);
+      var payload={credential:{id:cred.id,rawId:bufToB64url(cred.rawId),type:cred.type,response:resp}};
+      var r2=await fetch('/passkey/verify/complete/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':getCookie('csrftoken')},body:JSON.stringify(payload)});
+      var d2=await r2.json();
+      if(d2.ok){msg.textContent='✅ تم التحقق.';setTimeout(function(){location.reload();},800);}
+      else msg.textContent='❌ '+(d2.error||'فشل');
+    }catch(e){msg.textContent='❌ '+(e.message||e);}
+  };
+})();
+</script>

@@ -114,3 +114,8 @@ LOGOUT_REDIRECT_URL = "/login/"
 # الاتصال بنظام Bonyan
 BONYAN_BRIDGE_URL = os.getenv("BONYAN_BRIDGE_URL", "http://127.0.0.1:9090").rstrip("/")
 BONYAN_BRIDGE_KEY = os.getenv("OWNER_BRIDGE_KEY", "").strip()
+
+# ===== WebAuthn / Passkey للمالك =====
+OWNERHUB_WEBAUTHN_RP_ID = os.getenv('OWNERHUB_WEBAUTHN_RP_ID', '').strip()
+OWNERHUB_WEBAUTHN_ORIGIN = os.getenv('OWNERHUB_WEBAUTHN_ORIGIN', '').strip()
+OWNERHUB_WEBAUTHN_RP_NAME = os.getenv('OWNERHUB_WEBAUTHN_RP_NAME', 'STARS ERP Owner Hub').strip()

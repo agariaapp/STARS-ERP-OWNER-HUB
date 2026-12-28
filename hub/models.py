@@ -77,3 +77,19 @@ class CompanySubscriptionRequest(models.Model):
 
     def __str__(self):
         return f"{self.company_name} — {self.amount} {self.currency} [{self.status}]"
+
+class OwnerPasskey(models.Model):
+    credential_id = models.CharField(max_length=512, unique=True)
+    public_key = models.TextField()
+    sign_count = models.BigIntegerField(default=0)
+    transports = models.JSONField(default=list, blank=True)
+    device_name = models.CharField(max_length=200, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "بصمة المالك (Passkey)"
+        verbose_name_plural = "بصمات المالك"
+
+    def __str__(self):
+        return self.device_name or self.credential_id[:16]

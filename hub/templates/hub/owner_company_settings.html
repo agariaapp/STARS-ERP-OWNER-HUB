@@ -1,0 +1,129 @@
+{% extends "hub/base.html" %}
+{% block content %}
+<h2>⚙️ إعدادات الشركات ومشاركة التطبيق</h2>
+
+<div class="card">
+  <form method="get" class="row" style="justify-content:space-between;align-items:center;">
+    <div>
+      <label class="muted">اختر الشركة:</label>
+      <select name="company_id" onchange="this.form.submit()" style="min-width:220px;">
+        {% for c in companies %}
+          <option value="{{ c.id }}" {% if company_id|stringformat:"s" == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="muted">{% if company %}معرّف الشركة: {{ company.id }}{% endif %}</div>
+  </form>
+</div>
+
+<div class="card">
+  <h3>1) بيانات الشركة والشعارات والتوقيعات</h3>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="company_id" value="{{ company.id|default:'' }}">
+    <input type="hidden" name="action" value="save">
+
+    <div class="grid">
+      <div><label>اسم الشركة</label><input type="text" name="company_name" value="{{ company.name|default:'' }}" required></div>
+      <div><label>الهاتف العام</label><input type="text" name="phone" value="{{ company.phone|default:'' }}"></div>
+      <div><label>رقم واتساب الأعمال</label><input type="text" name="whatsapp_number" value="{{ company.whatsapp_number|default:'' }}"></div>
+    </div>
+
+    <h4 style="margin:14px 0 6px;">الشعارات</h4>
+    <div class="grid">
+      <div><label>شعار الشريط العلوي</label><input type="file" name="logo" accept="image/*">{% if company.logo_url %}<div style="margin-top:6px;"><img src="{{ company.logo_url }}" class="thumb"></div>{% endif %}</div>
+      <div><label>الشعار الرئيسي</label><input type="file" name="main_logo" accept="image/*">{% if company.main_logo_url %}<div style="margin-top:6px;"><img src="{{ company.main_logo_url }}" class="thumb"></div>{% endif %}</div>
+      <div><label>شعار الفواتير</label><input type="file" name="invoice_logo" accept="image/*">{% if company.invoice_logo_url %}<div style="margin-top:6px;"><img src="{{ company.invoice_logo_url }}" class="thumb"></div>{% endif %}</div>
+      <div><label>شعار التطبيق</label><input type="file" name="app_logo" accept="image/*">{% if company.app_logo_url %}<div style="margin-top:6px;"><img src="{{ company.app_logo_url }}" class="thumb"></div>{% endif %}</div>
+    </div>
+
+    <h4 style="margin:14px 0 6px;">التوقيعات</h4>
+    <div class="grid">
+      <div><label>توقيع المدير</label><input type="file" name="manager_signature" accept="image/*">{% if company.manager_signature_url %}<div style="margin-top:6px;"><img src="{{ company.manager_signature_url }}" class="thumb"></div>{% endif %}</div>
+      <div><label>توقيع الكاشير</label><input type="file" name="cashier_signature" accept="image/*">{% if company.cashier_signature_url %}<div style="margin-top:6px;"><img src="{{ company.cashier_signature_url }}" class="thumb"></div>{% endif %}</div>
+    </div>
+
+    <button type="submit" class="btn" style="margin-top:12px;">💾 حفظ بيانات الشركة والشعارات</button>
+  </form>
+</div>
+
+{% if company %}
+<div class="card">
+  <h3>2) مسار الترخيص (شهري / دائم)</h3>
+  {% if company.license %}
+    <div class="muted">الترخيص الحالي: <strong>{{ company.license.serial_number }}</strong> — ينتهي: {{ company.license.expires_at }}</div>
+  {% else %}
+    <div class="muted">لا يوجد ترخيص مسجل لهذه الشركة حتى الآن.</div>
+  {% endif %}
+
+  <form method="post" style="margin-top:10px;">
+    {% csrf_token %}
+    <input type="hidden" name="company_id" value="{{ company.id }}">
+    <input type="hidden" name="action" value="license">
+    <div class="grid">
+      <div>
+        <label>نوع الترخيص</label>
+        <select name="license_mode" id="licenseMode" onchange="toggleLicenseMonths()">
+          <option value="monthly">شهري</option>
+          <option value="permanent">دائم</option>
+        </select>
+      </div>
+      <div id="monthsBox">
+        <label>عدد الأشهر</label>
+        <select name="license_months">
+          <option value="1">شهر واحد</option>
+          <option value="2">شهران</option>
+          <option value="3">3 أشهر</option>
+          <option value="4">4 أشهر</option>
+          <option value="5">5 أشهر</option>
+          <option value="6">6 أشهر</option>
+          <option value="7">7 أشهر</option>
+          <option value="8">8 أشهر</option>
+          <option value="9">9 أشهر</option>
+          <option value="10">10 أشهر</option>
+          <option value="11">11 شهراً</option>
+          <option value="12">12 شهراً</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit" class="btn">🔑 تفعيل / تجديد الترخيص</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>3) مشاركة التطبيق عبر واتساب</h3>
+  {% include "hub/_owner_passkey.html" %}
+  <hr style="border-color:#1e3a33;margin:12px 0;">
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="company_id" value="{{ company.id }}">
+    <input type="hidden" name="action" value="share_whatsapp">
+    <div class="grid">
+      <div><label>اسم المدير (اختياري)</label><input type="text" name="manager_name"></div>
+      <div><label>رقم واتساب المدير (إلزامي)</label><input type="tel" name="manager_phone" required placeholder="249xxxxxxxxx"></div>
+      <div><label>صلاحية الرابط (أيام)</label><input type="number" name="share_days" value="30" min="1" max="365"></div>
+      <div><label>حد الاستخدام (0 = بلا حد)</label><input type="number" name="share_max_uses" value="0" min="0"></div>
+    </div>
+    <label>ملاحظة (اختياري)</label>
+    <input type="text" name="share_note">
+    <button type="submit" class="btn" {% if not passkey_verified %}disabled style="opacity:.45;"{% endif %}>📲 إنشاء وإرسال رابط واتساب</button>
+    {% if not passkey_verified %}
+      <div class="muted" style="margin-top:6px;">🔒 يجب التحقق ببصمة/وجه المالك (Passkey) أولاً.</div>
+    {% else %}
+      <div class="muted" style="margin-top:6px;">✅ تم التحقق ببصمة المالك.</div>
+    {% endif %}
+  </form>
+</div>
+{% endif %}
+
+<script>
+function toggleLicenseMonths(){
+  var sel=document.getElementById('licenseMode');
+  var box=document.getElementById('monthsBox');
+  if(!sel||!box) return;
+  box.style.display = (sel.value==='permanent') ? 'none' : 'block';
+}
+document.addEventListener('DOMContentLoaded', toggleLicenseMonths);
+</script>
+{% endblock %}
