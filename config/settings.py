@@ -119,3 +119,8 @@ BONYAN_BRIDGE_KEY = os.getenv("OWNER_BRIDGE_KEY", "").strip()
 OWNERHUB_WEBAUTHN_RP_ID = os.getenv('OWNERHUB_WEBAUTHN_RP_ID', '').strip()
 OWNERHUB_WEBAUTHN_ORIGIN = os.getenv('OWNERHUB_WEBAUTHN_ORIGIN', '').strip()
 OWNERHUB_WEBAUTHN_RP_NAME = os.getenv('OWNERHUB_WEBAUTHN_RP_NAME', 'STARS ERP Owner Hub').strip()
+
+# إجبار S3 Signature V4 (Supabase يرفض V2)
+AWS_S3_SIGNATURE_VERSION = 's3v4'
+# تأجيل انتهاء الروابط الموقعة (24 ساعة) لتجنب انتهاء الرابط في الكاش
+AWS_QUERYSTRING_EXPIRE = int(os.environ.get('AWS_QUERYSTRING_EXPIRE', 86400))
