@@ -25,6 +25,7 @@
 
     <div class="grid">
       <div><label>اسم الشركة</label><input type="text" name="company_name" value="{{ company.name|default:'' }}" required></div>
+      <div><label>اسم المدير (إلزامي)</label><input type="text" name="manager_name" value="{{ company.manager_name|default:'' }}" required></div>
       <div><label>الهاتف العام</label><input type="text" name="phone" value="{{ company.phone|default:'' }}"></div>
       <div><label>رقم واتساب الأعمال</label><input type="text" name="whatsapp_number" value="{{ company.whatsapp_number|default:'' }}"></div>
     </div>
@@ -33,7 +34,7 @@
     <div class="grid">
       <div><label>شعار الشريط العلوي</label><input type="file" name="logo" accept="image/*">{% if company.logo_url %}<div style="margin-top:6px;"><img src="{{ company.logo_url }}" class="thumb"></div>{% endif %}</div>
       <div><label>الشعار الرئيسي</label><input type="file" name="main_logo" accept="image/*">{% if company.main_logo_url %}<div style="margin-top:6px;"><img src="{{ company.main_logo_url }}" class="thumb"></div>{% endif %}</div>
-      <div><label>شعار الفواتير</label><input type="file" name="invoice_logo" accept="image/*">{% if company.invoice_logo_url %}<div style="margin-top:6px;"><img src="{{ company.invoice_logo_url }}" class="thumb"></div>{% endif %}</div>
+      <div><label>شعار الفواتير والتقارير</label><input type="file" name="invoice_logo" accept="image/*">{% if company.invoice_logo_url %}<div style="margin-top:6px;"><img src="{{ company.invoice_logo_url }}" class="thumb"></div>{% endif %}</div>
       <div><label>شعار التطبيق</label><input type="file" name="app_logo" accept="image/*">{% if company.app_logo_url %}<div style="margin-top:6px;"><img src="{{ company.app_logo_url }}" class="thumb"></div>{% endif %}</div>
     </div>
 

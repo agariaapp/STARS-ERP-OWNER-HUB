@@ -93,6 +93,7 @@ def owner_company_settings(request):
         data = {
             "company_id": company_id,
             "company_name": (request.POST.get("company_name") or "").strip(),
+            "manager_name": (request.POST.get("manager_name") or "").strip(),
             "phone": (request.POST.get("phone") or "").strip(),
             "whatsapp_number": (request.POST.get("whatsapp_number") or "").strip(),
         }
