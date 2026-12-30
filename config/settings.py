@@ -124,3 +124,11 @@ OWNERHUB_WEBAUTHN_RP_NAME = os.getenv('OWNERHUB_WEBAUTHN_RP_NAME', 'STARS ERP Ow
 AWS_S3_SIGNATURE_VERSION = 's3v4'
 # تأجيل انتهاء الروابط الموقعة (24 ساعة) لتجنب انتهاء الرابط في الكاش
 AWS_QUERYSTRING_EXPIRE = int(os.environ.get('AWS_QUERYSTRING_EXPIRE', 86400))
+
+
+
+# S3 Signature V4 for Supabase
+AWS_S3_REGION_NAME = 'eu-west-1'
+AWS_S3_ENDPOINT_URL = 'https://dydboezlkfylxlvumcbq.supabase.co/storage/v1/s3'
+AWS_S3_SIGNATURE_VERSION = 's3v4'
+AWS_S3_ADDRESSING_STYLE = 'path'
